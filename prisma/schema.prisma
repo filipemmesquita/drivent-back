@@ -67,3 +67,46 @@ model Address {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 }
+
+model Ticket {
+  id          Int            @id @default(autoincrement())
+  modality    TicketModality  @default(Online) 
+  price       Int
+  Reservation Reservation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("tickets")
+}
+
+enum TicketModality {
+  Presencial
+  Online
+}
+
+model Hosting {
+  id          Int             @id @default(autoincrement())
+  modality    HostingModality @default(Sem_Hotel)
+  price       Int
+  Reservation Reservation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("hostings")
+}
+
+enum HostingModality {
+  Sem_Hotel  @map("Sem Hotel") 
+  Com_Hotel @map("Com Hotel")
+}
+
+model Reservation {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  hostingId Int
+  Ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  Hosting   Hosting  @relation(fields: [hostingId], references: [id])
+  totalPrice Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reservations")
+}
