@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "hostings" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP;
+
+-- AlterTable
+ALTER TABLE "reservations" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP;
+
+-- AlterTable
+ALTER TABLE "tickets" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP;

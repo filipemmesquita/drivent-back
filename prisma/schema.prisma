@@ -70,17 +70,17 @@ model Address {
 
 model Ticket {
   id          Int            @id @default(autoincrement())
-  modality    TicketModality  @default(Online) 
+  modality    TicketModality  @default(ONLINE) 
   price       Int
   Reservation Reservation[]
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @default(now())
   @@map("tickets")
 }
 
 enum TicketModality {
-  Presencial
-  Online
+  PRESENCIAL @map("Presencial")
+  ONLINE @map("Online")
 }
 
 model Hosting {
@@ -89,7 +89,7 @@ model Hosting {
   price       Int
   Reservation Reservation[]
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @default(now())
   @@map("hostings")
 }
 
@@ -106,7 +106,7 @@ model Reservation {
   Hosting   Hosting  @relation(fields: [hostingId], references: [id])
   totalPrice Int
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @default(now())
 
   @@map("reservations")
 }

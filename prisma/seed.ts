@@ -15,19 +15,6 @@ async function main() {
       },
     });
   }
-
-  let ticket = await prisma.ticket.findFirst()
-  if(!ticket){
-    ticket =  await prisma.ticket.create({
-      data:{
-        modality: 'Presencial',
-        price:250
-      }
-    })
-  }
-
- 
-
   console.log({ event });
 }
 
