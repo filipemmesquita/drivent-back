@@ -8,3 +8,10 @@ export async function getReservationTicketModality(req: Request, res: Response){
 
     res.status(200).send(ticketsModality)
 }
+
+export async function getReservationHostingModality(req: Request, res: Response){
+        
+    const hostingsModality = await reservationService.getHostingModality()
+
+    res.status(200).send(hostingsModality)
+}
