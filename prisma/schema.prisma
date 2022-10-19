@@ -70,7 +70,7 @@ model Address {
 
 model Ticket {
   id          Int            @id @default(autoincrement())
-  modality    TicketModality  @default(ONLINE) 
+  modality    TicketModality  @default(Online) 
   price       Int
   Reservation Reservation[]
   createdAt DateTime @default(now())
@@ -79,8 +79,8 @@ model Ticket {
 }
 
 enum TicketModality {
-  PRESENCIAL @map("Presencial")
-  ONLINE @map("Online")
+  Presencial 
+  Online 
 }
 
 model Hosting {
