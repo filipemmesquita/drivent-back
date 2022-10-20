@@ -18,6 +18,7 @@ model User {
   updatedAt  DateTime     @updatedAt
   Session    Session[]
   Enrollment Enrollment[]
+  Reservation Reservation[]
 }
 
 model Session {
@@ -102,6 +103,8 @@ model Reservation {
   id        Int      @id @default(autoincrement())
   ticketId  Int
   hostingId Int
+  userId    Int       @unique
+  User      User      @relation(fields: [userId], references: [id])
   Ticket    Ticket   @relation(fields: [ticketId], references: [id])
   Hosting   Hosting  @relation(fields: [hostingId], references: [id])
   totalPrice Int

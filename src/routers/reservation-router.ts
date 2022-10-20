@@ -1,8 +1,8 @@
-import { Router } from "express";
-import * as reservationController from "@/controllers/reservation-controller";
+import { Router } from 'express';
+import * as reservationController from '@/controllers/reservation-controller';
 
-const reservationRouter = Router()
+const reservationRouter = Router();
 
-reservationRouter.get('/tickets', reservationController.getReservationTicketModality)
-reservationRouter.get('/hostings', reservationController.getReservationHostingModality)
-export {reservationRouter}
+reservationRouter.get('/tickets', reservationController.getReservationTicketModality);
+reservationRouter.get('/hostings', reservationController.getReservationHostingModality);
+export { reservationRouter };
