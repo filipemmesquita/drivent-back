@@ -126,22 +126,49 @@ model AcommodationType {
   id   Int               @id @default(autoincrement())
   type AcommodationTypes
 
-
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now()) @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  Hotel     Hotel[]
   @@map("acommodationTypes")
-  Hotel Hotel[]
 }
 
 model Hotel {
-  id               Int              @id @default(autoincrement())
-  name             String           @unique
-  imageUrl         String
+  id                 Int              @id @default(autoincrement())
+  name               String           @unique
+  imageUrl           String
   acommodationTypeId Int
-  AcommodationType AcommodationType @relation(fields: [acommodationTypeId], references: [id])
+  AcommodationType   AcommodationType @relation(fields: [acommodationTypeId], references: [id])
   availableVacancies Int
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now()) @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+
   @@map("hotels")
+  Room Room[]
+}
+
+model Acommodation {
+  id        Int     @id @default(autoincrement())
+  isOcupped Boolean @default(false)
+  roomId    Int
+  Room      Room    @relation(fields: [roomId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("acommodations")
+}
+
+model Room {
+  id         Int   @id @default(autoincrement())
+  roomNumber Int
+  hotelId    Int
+  Hotel      Hotel @relation(fields: [hotelId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("rooms")
+  Acommodation Acommodation[]
 }
