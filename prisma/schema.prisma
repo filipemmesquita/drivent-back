@@ -11,13 +11,13 @@ datasource db {
 }
 
 model User {
-  id         Int          @id @default(autoincrement())
-  email      String       @unique @db.VarChar(255)
-  password   String       @db.VarChar(255)
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-  Session    Session[]
-  Enrollment Enrollment[]
+  id          Int           @id @default(autoincrement())
+  email       String        @unique @db.VarChar(255)
+  password    String        @db.VarChar(255)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  Session     Session[]
+  Enrollment  Enrollment[]
   Reservation Reservation[]
 }
 
@@ -71,17 +71,18 @@ model Address {
 
 model Ticket {
   id          Int            @id @default(autoincrement())
-  modality    TicketModality  @default(Online) 
+  modality    TicketModality @default(Online)
   price       Int
   Reservation Reservation[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @default(now()) @updatedAt
+
   @@map("tickets")
 }
 
 enum TicketModality {
-  Presencial 
-  Online 
+  Presencial
+  Online
 }
 
 model Hosting {
@@ -89,27 +90,58 @@ model Hosting {
   modality    HostingModality @default(Sem_Hotel)
   price       Int
   Reservation Reservation[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @default(now()) @updatedAt
+
   @@map("hostings")
 }
 
 enum HostingModality {
-  Sem_Hotel  @map("Sem Hotel") 
-  Com_Hotel @map("Com Hotel")
+  Sem_Hotel  @map("Sem Hotel")
+  Com_Hotel  @map("Com Hotel")
 }
 
 model Reservation {
-  id        Int      @id @default(autoincrement())
-  ticketId  Int
-  hostingId Int
-  userId    Int       @unique
-  User      User      @relation(fields: [userId], references: [id])
-  Ticket    Ticket   @relation(fields: [ticketId], references: [id])
-  Hosting   Hosting  @relation(fields: [hostingId], references: [id])
+  id         Int      @id @default(autoincrement())
+  ticketId   Int
+  hostingId  Int
+  userId     Int      @unique
+  User       User     @relation(fields: [userId], references: [id])
+  Ticket     Ticket   @relation(fields: [ticketId], references: [id])
+  Hosting    Hosting  @relation(fields: [hostingId], references: [id])
   totalPrice Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
 
   @@map("reservations")
+}
+
+enum AcommodationTypes {
+  Single_Double_Triple  @map("Single, Double e Triple")
+  Single_Double         @map("Single e Double")
+  Single                @map("Single")
+}
+
+model AcommodationType {
+  id   Int               @id @default(autoincrement())
+  type AcommodationTypes
+
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  @@map("acommodationTypes")
+  Hotel Hotel[]
+}
+
+model Hotel {
+  id               Int              @id @default(autoincrement())
+  name             String           @unique
+  imageUrl         String
+  acommodationTypeId Int
+  AcommodationType AcommodationType @relation(fields: [acommodationTypeId], references: [id])
+  availableVacancies Int
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  @@map("hotels")
 }
