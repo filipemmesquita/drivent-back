@@ -8,7 +8,11 @@ import { loadEnv, connectDb, disconnectDB } from '@/config';
 loadEnv();
 
 import { handleApplicationErrors } from '@/middlewares';
-import { usersRouter, authenticationRouter, eventsRouter, enrollmentsRouter, reservationRouter } from '@/routers';
+import { 
+  usersRouter, authenticationRouter, 
+  eventsRouter, enrollmentsRouter, 
+  reservationRouter, 
+  hotelRouter } from '@/routers';
 
 const app = express();
 app
@@ -20,6 +24,7 @@ app
   .use('/event', eventsRouter)
   .use('/enrollments', enrollmentsRouter)
   .use('/reservation', reservationRouter)
+  .use('/hotels', hotelRouter)
   .use(handleApplicationErrors);
 
 export function init(): Promise<Express> {

@@ -124,7 +124,7 @@ enum AcommodationTypes {
 
 model AcommodationType {
   id   Int               @id @default(autoincrement())
-  type AcommodationTypes
+  type AcommodationTypes @default(Single_Double_Triple)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
