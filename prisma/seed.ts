@@ -28,7 +28,6 @@ async function main() {
         price: ticket.price
       }})
 
-      console.log(ticket)
     }
 
   }
@@ -43,8 +42,6 @@ async function main() {
         modality, 
         price: hosting.price
       }})
-
-      console.log(hosting)
     }
 
   }
