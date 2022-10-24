@@ -1,7 +1,8 @@
 import { PrismaClient, TicketModality, HostingModality } from '@prisma/client';
-import { seedAcommodationModalityTypes, seedHotels , seedRooms, generateAcommodations } from './seedFunctions';
+import {seedHotelsModality, seedHotels , seedRooms, generateAcommodations } from './seedFunctions';
 import dayjs from 'dayjs';
 const prisma = new PrismaClient();
+
 
 async function main() {
   let event = await prisma.event.findFirst();
@@ -16,6 +17,8 @@ async function main() {
       },
     });
   }
+
+  await seedHotelsModality()
 
   const tickets = [{modality: 'Presencial', price: 250}, {modality: 'Online', price:100}]
  
@@ -46,10 +49,10 @@ async function main() {
     }
 
   }
-  await seedAcommodationModalityTypes()
-  await seedHotels()
-  await seedRooms()
-  await generateAcommodations()
+
+  await seedHotels();
+  await seedRooms();
+  await generateAcommodations();
   
   console.log({ event });
 }

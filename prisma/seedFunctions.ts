@@ -1,25 +1,29 @@
-import { PrismaClient, Hotel, Room, AcommodationType } from "@prisma/client";
+import { PrismaClient, Hotel, Room } from "@prisma/client";
+import { hotels, rooms, hotelsModalities } from "./seedData";
+import connection from "../src/config/postgre"
 const prisma = new PrismaClient()
-import { hotels, rooms, acommodationsTypes } from "./seedData";
 
-type AcommodationDataType = Omit<AcommodationType, "createdAt" | "updatedAt">
+
 type HotelDataType = Omit<Hotel, "createdAt" | "updatedAt">
-type RoomDataType = Omit<Room, "id" | "createdAt" | "updatedAt">
 
-export async function seedAcommodationModalityTypes(){
+export async function seedHotelsModality(){
     const modalityDB = await prisma.acommodationType.findFirst()
     if(!modalityDB){
-        acommodationsTypes.map(async (modality: AcommodationDataType | any) => {
-            await prisma.acommodationType.create({data:modality})
-        })
+        for(let modality of hotelsModalities){
+            const newModality: any = {...modality}
+            await prisma.acommodationType.create({data: newModality})
+        }
     }
 }
 
 export async function seedHotels(){
     const hotelDB = await prisma.hotel.findFirst()
     if(!hotelDB){
-        hotels.map(async(hotel: HotelDataType) => {
-            await prisma.hotel.create({data: hotel})
+        hotels.map(async (hotel: HotelDataType) => {
+            const {id, name, imageUrl, acommodationTypeId} = hotel
+            await connection.query(`INSERT INTO hotels (id, name, "imageUrl", "acommodationTypeId")
+            VALUES ($1, $2, $3, $4)    
+            `,[id, name, imageUrl, acommodationTypeId])
         })
     }
 }
@@ -27,11 +31,16 @@ export async function seedHotels(){
 export async function seedRooms(){
     const roomDB = await prisma.room.findFirst()
     if(!roomDB){
-        rooms.map(hotelRooms => {
-            hotelRooms.map(async (room: RoomDataType) => {
-                await prisma.room.create({data: room})
-            })
-        })
+        for(let hotelRooms of rooms){
+            for(let room of hotelRooms){
+                if(room.modalityType !== undefined){
+                    const {roomNumber, hotelId, modalityType} = room
+                    await connection.query(`
+                    INSERT INTO rooms ("roomNumber", "hotelId", "modalityType") 
+                    VALUES ($1, $2, $3)`,[roomNumber, hotelId, modalityType])
+                }
+            }
+        }
     }
 }
 
