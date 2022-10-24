@@ -18,6 +18,12 @@ const hotels = [
     }
 ]
 
+const acommodationsTypes = [
+    {id: 1, type: "Single_Double_Triple"},
+    {id: 2, type: "Single_Double"},
+    {id: 3, type: "Single"}
+]
+
 function getRoomModality(limit: number){
     const roomModalityTypes = ["Single","Double", "Triple"]
     let index = Math.floor(Math.random()*roomModalityTypes.length - limit)
@@ -50,4 +56,4 @@ const drivenWorldRooms = generateHotelsRooms(201, 230, 3, 2)
 const rooms = [drivenResortRooms, drivenPalaceRooms, drivenWorldRooms]
 
 
-export {hotels, rooms}
+export {hotels, acommodationsTypes, rooms}

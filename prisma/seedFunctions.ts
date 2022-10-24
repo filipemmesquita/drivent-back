@@ -1,15 +1,27 @@
-import { PrismaClient, Hotel, Room } from "@prisma/client";
+import { PrismaClient, Hotel, Room, AcommodationType } from "@prisma/client";
 const prisma = new PrismaClient()
-import { hotels, rooms } from "./seedData";
+import { hotels, rooms, acommodationsTypes } from "./seedData";
 
 type HotelDataType = Omit<Hotel, "id" | "createdAt" | "updatedAt">
+type AcommodationDataType = Omit<AcommodationType, "createdAt" | "updatedAt">
 type RoomDataType = Omit<Room, "id" | "createdAt" | "updatedAt">
+
+
 
 export async function seedHotels(){
     const hotelDB = await prisma.hotel.findFirst()
     if(!hotelDB){
         hotels.map(async (hotel: HotelDataType) => {
             await prisma.hotel.create({data: hotel})
+        })
+    }
+}
+
+export async function seedAcommodationModalityTypes(){
+    const modalityDB = await prisma.acommodationType.findFirst()
+    if(!modalityDB){
+        acommodationsTypes.map(async (modality: AcommodationDataType | any) => {
+            await prisma.acommodationType.create({data:modality})
         })
     }
 }
