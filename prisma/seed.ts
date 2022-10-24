@@ -1,4 +1,5 @@
 import { PrismaClient, TicketModality, HostingModality } from '@prisma/client';
+import { seedHotels, seedRoms, generateAcommodations } from './seedFunctions';
 import dayjs from 'dayjs';
 const prisma = new PrismaClient();
 
@@ -28,7 +29,6 @@ async function main() {
         price: ticket.price
       }})
 
-      console.log(ticket)
     }
 
   }
@@ -43,11 +43,13 @@ async function main() {
         modality, 
         price: hosting.price
       }})
-
-      console.log(hosting)
     }
 
   }
+
+  await seedHotels()
+  await seedRoms()
+  await generateAcommodations()
   
   console.log({ event });
 }
