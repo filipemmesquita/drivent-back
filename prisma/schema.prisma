@@ -138,7 +138,6 @@ model Hotel {
   imageUrl           String
   acommodationTypeId Int
   AcommodationType   AcommodationType @relation(fields: [acommodationTypeId], references: [id])
-
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
@@ -167,7 +166,7 @@ enum RoomModalityType {
 
 model Room {
   id         Int   @id @default(autoincrement())
-  roomNumber Int
+  roomNumber String
   modalityType RoomModalityType @default(Single)
   hotelId    Int
   Hotel      Hotel @relation(fields: [hotelId], references: [id])
