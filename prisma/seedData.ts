@@ -1,4 +1,11 @@
 import { Room } from "@prisma/client"
+
+const acommodationsTypes = [
+    {id: 1, type: "Single_Double_Triple"},
+    {id: 2, type: "Single_Double"},
+    {id: 3, type: "Single"}
+]
+
 const hotels = [
     {
         id:1,
@@ -16,12 +23,6 @@ const hotels = [
         imageUrl:"https://i.im.ge/2022/10/24/2ynTaK.Rectangle-8-2.png",
         acommodationTypeId:3
     }
-]
-
-const acommodationsTypes = [
-    {id: 1, type: "Single_Double_Triple"},
-    {id: 2, type: "Single_Double"},
-    {id: 3, type: "Single"}
 ]
 
 function getRoomModality(limit: number){
@@ -45,7 +46,6 @@ function generateHotelsRooms(startRoomNumber: number, endRoomNumber: number, hot
             const room = {roomNumber, hotelId, modalityType: randomModality}
             rooms.push(room)
     }
-
     return rooms
 }
 
