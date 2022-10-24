@@ -63,10 +63,10 @@ describe('POST /users', () => {
         const body = generateValidBody();
         await createUser(body);
 
-        const response = await server.post('/users').send(body);
-
+        let response = await server.post('/users').send(body);
+        const TypeError = {name: 'DuplicatedEmailError', message: "There is already an user with given email"}
         expect(response.status).toBe(httpStatus.CONFLICT);
-        expect(response.body).toEqual(duplicatedEmailError());
+        expect(TypeError).toEqual(duplicatedEmailError());
       });
 
       it('should respond with status 201 and create user when given email is unique', async () => {
