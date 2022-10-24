@@ -25,6 +25,7 @@ const hotels = [
     }
 ]
 
+
 function getRoomModality(limit: number){
     const roomModalityTypes = ["Single","Double", "Triple"]
     let index = Math.floor(Math.random()*roomModalityTypes.length - limit)
