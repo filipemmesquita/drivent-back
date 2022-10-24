@@ -29,6 +29,7 @@ export async function getHotelsRooms(hotelId: number){
     ON a."roomId" = r.id
     WHERE h.id = $1
     GROUP BY r."roomNumber", r.id
+    ORDER BY r."roomNumber" ASC
     `,[hotelId]
     )
 
