@@ -144,7 +144,6 @@ model Hotel {
 
 
   Room             Room[]
-  HotelReservation HotelReservation[]
   @@map("hotels")
 }
 
@@ -178,7 +177,6 @@ model Room {
   updatedAt DateTime @default(now()) @updatedAt
 
   Acommodation     Acommodation[]
-  HotelReservation HotelReservation[]
 
   @@map("rooms")
 }
@@ -186,12 +184,8 @@ model Room {
 model HotelReservation {
   id             Int          @id @default(autoincrement())
   userId         Int
-  hotelId        Int
-  roomId         Int
   acommodationId Int
   User           User         @relation(fields: [userId], references: [id])
-  Hotel          Hotel        @relation(fields: [hotelId], references: [id])
-  Room           Room         @relation(fields: [roomId], references: [id])
   Acommodation   Acommodation @relation(fields: [acommodationId], references: [id])
 
   createdAt DateTime @default(now())
