@@ -59,8 +59,9 @@ export async function reservateHotel(reservationData: HotelReservationDataType) 
 
 export async function getReservationInfos(userId: number){
   const {roomId} = await getRoomId(userId)
-
-  const {rows: reservationInfos} = await connection.query(`
+ 
+  if(roomId){
+    const {rows: reservationInfos} = await connection.query(`
   SELECT h."imageUrl", h.name, r."roomNumber", r."modalityType", 
   (SELECT COUNT(a."isOcupped") FROM acommodations a
   JOIN rooms r
@@ -79,6 +80,9 @@ export async function getReservationInfos(userId: number){
   const absoluteOcuppedTotalValue = reservationInfos[0].confirmedPeoples - 1
 
   return {...reservationInfos[0], confirmedPeoples: absoluteOcuppedTotalValue}
+  }else{
+    return []
+  }
 }
 
 async function getRoomId(userId: number){
@@ -90,5 +94,9 @@ async function getRoomId(userId: number){
   ON r.id = a."roomId"
   WHERE hr."userId" = $1`,[userId])
 
-  return room[0]
+  if(room.length > 0){
+    return room[0]
+  }else{
+    return {roomId:false}
+  }
 }
