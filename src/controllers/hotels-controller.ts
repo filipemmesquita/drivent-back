@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import {getHotels, getHotelsRooms} from "@/services/hotels-service"
+import {getHotels, getHotelsRooms, reservateHotel} from "@/services/hotels-service"
 
 
 
@@ -15,4 +15,17 @@ export async function getListOfHotelsRooms(req: Request, res:Response){
     const hotelsRooms = await getHotelsRooms(hotelId)
 
     res.status(200).send(hotelsRooms)
+}
+
+
+export async function reservateHotelRoom(req: Request, res:Response){
+    const userId = res.locals.userId
+    const roomId = Number(req.params.id)
+    const {hotelId, acommodationId} = req.body
+    
+    const reservationData = {userId, hotelId, roomId}
+
+    await reservateHotel(reservationData, acommodationId)
+
+    res.sendStatus(201)
 }
