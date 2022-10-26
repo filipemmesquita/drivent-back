@@ -25,7 +25,7 @@ export async function getHotels() {
 export async function getHotelsRooms(hotelId: number) {
   const { rows: hotelsRooms } = await connection.query(
     `
-    SELECT r.id, r."modalityType", r."roomNumber",JSON_AGG(JSON_BUILD_OBJECT('acommodationId',a.id, 'ocupped', a."isOcupped")) as acommodations 
+    SELECT r.id, r."modalityType", r."roomNumber", JSON_AGG(JSON_BUILD_OBJECT('acommodationId',a.id, 'ocupped', a."isOcupped")) as acommodations 
     FROM hotels h
     JOIN rooms r
     ON h.id = r."hotelId"
@@ -45,7 +45,7 @@ export async function reservateHotel(reservationData: HotelReservationDataType) 
   const { userId, acommodationId } = reservationData;
 
   const hotelReservationDB = await prisma.hotelReservation.findFirst({ where: {userId} });
-
+  
   if (hotelReservationDB) {
     await prisma.hotelReservation.update({ where: { id: hotelReservationDB.id }, data: { acommodationId } });
 
@@ -97,6 +97,6 @@ async function getRoomId(userId: number){
   if(room.length > 0){
     return room[0]
   }else{
-    return {roomId:false}
+    return {roomId:null}
   }
 }
