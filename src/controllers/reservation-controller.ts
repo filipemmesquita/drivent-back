@@ -12,3 +12,10 @@ export async function getReservationHostingModality(req: Request, res: Response)
 
   res.status(200).send(hostingsModality);
 }
+
+export async function getReservation(req: Request, res: Response) {
+  const userId = res.locals.userId;
+  const reservation = await reservationService.getReservationByUserId(userId);
+
+  res.status(200).send(reservation);
+}
