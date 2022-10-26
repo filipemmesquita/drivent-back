@@ -44,8 +44,8 @@ export async function getHotelsRooms(hotelId: number) {
 export async function reservateHotel(reservationData: HotelReservationDataType) {
   const { userId, acommodationId } = reservationData;
 
-  const hotelReservationDB = await prisma.hotelReservation.findFirst({ where: { userId } });
-
+  const hotelReservationDB = await prisma.hotelReservation.findFirst({ where: {userId} });
+  
   if (hotelReservationDB) {
     const previousAcommodationId = hotelReservationDB.acommodationId;
     await prisma.acommodation.update({ where: { id: previousAcommodationId }, data: { isOcupped: false } });
