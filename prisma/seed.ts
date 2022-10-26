@@ -1,6 +1,7 @@
 import { PrismaClient, TicketModality, HostingModality } from '@prisma/client';
 import { seedHotels, seedRoms, generateAcommodations } from './seedFunctions';
 import dayjs from 'dayjs';
+
 const prisma = new PrismaClient();
 
 async function main() {
@@ -17,40 +18,47 @@ async function main() {
     });
   }
 
-  const tickets = [{modality: 'Presencial', price: 250}, {modality: 'Online', price:100}]
- 
-  for(let ticket of tickets){
-    const modality: TicketModality | any = ticket.modality
-    const ticketDB = await prisma.ticket.findFirst({where: {modality}})
+  const tickets = [
+    { modality: 'Presencial', price: 250 },
+    { modality: 'Online', price: 100 },
+  ];
 
-    if(!ticketDB){
-      await prisma.ticket.create({data: {
-        modality, 
-        price: ticket.price
-      }})
+  for (const ticket of tickets) {
+    const modality: TicketModality | any = ticket.modality;
+    const ticketDB = await prisma.ticket.findFirst({ where: { modality } });
 
+    if (!ticketDB) {
+      await prisma.ticket.create({
+        data: {
+          modality,
+          price: ticket.price,
+        },
+      });
     }
-
   }
 
-  const hostings = [{modality: 'Sem_Hotel', price: 0}, {modality: 'Com_Hotel', price:350}]
-  for(let hosting of hostings){
-    const modality: HostingModality | any = hosting.modality
-    const hostingDB = await prisma.hosting.findFirst({where: {modality}})
+  const hostings = [
+    { modality: 'Sem_Hotel', price: 0 },
+    { modality: 'Com_Hotel', price: 350 },
+  ];
+  for (const hosting of hostings) {
+    const modality: HostingModality | any = hosting.modality;
+    const hostingDB = await prisma.hosting.findFirst({ where: { modality } });
 
-    if(!hostingDB){
-      await prisma.hosting.create({data: {
-        modality, 
-        price: hosting.price
-      }})
+    if (!hostingDB) {
+      await prisma.hosting.create({
+        data: {
+          modality,
+          price: hosting.price,
+        },
+      });
     }
-
   }
 
-  await seedHotels()
-  await seedRoms()
-  await generateAcommodations()
-  
+  await seedHotels();
+  await seedRoms();
+  await generateAcommodations();
+
   console.log({ event });
 }
 
