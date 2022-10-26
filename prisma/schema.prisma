@@ -11,20 +11,13 @@ datasource db {
 }
 
 model User {
-  id          Int           @id @default(autoincrement())
-  loginType   LoginType     @relation(fields: [loginTypeId], references: [id])
-  loginTypeId Int
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  Session     Session[]
-  Enrollment  Enrollment[]
-  Reservation Reservation[]
-}
-
-model LoginType {
   id             Int           @id @default(autoincrement())
-  name           String        @unique       
-  User           User[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  Session        Session[]
+  Enrollment     Enrollment[]
+  Reservation    Reservation[]
+  
   AuthGithub     AuthGithub[]
   AuthCredential AuthCredential[]
 }
@@ -33,16 +26,16 @@ model AuthGithub {
   id          Int           @id @default(autoincrement())
   email       String        @unique
   githubId    Int           @unique
-  loginTypeId Int
-  loginType   LoginType     @relation(fields: [loginTypeId], references: [id])
+  userId      Int
+  User        User     @relation(fields: [userId], references: [id])
 }
 
 model AuthCredential {
   id          Int           @id @default(autoincrement())
   email       String        @unique @db.VarChar(255)
   password    String        @db.VarChar(255)
-  loginTypeId Int
-  loginType   LoginType     @relation(fields: [loginTypeId], references: [id])
+  userId      Int
+  User        User     @relation(fields: [userId], references: [id])
 }
 
 model Session {

@@ -1,6 +1,6 @@
 import { cannotEnrollBeforeStartDateError } from '@/errors';
 import userRepository from '@/repositories/user-repository';
-import { User } from '@prisma/client';
+import { AuthCredential, User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import eventsService from '../events-service';
 import { duplicatedEmailError } from './errors';
@@ -26,13 +26,13 @@ async function validateUniqueEmailOrFail(email: string) {
 
 async function canEnrollOrFail() {
   const canEnroll = await eventsService.isCurrentEventActive();
- 
+
   if (!canEnroll) {
     throw cannotEnrollBeforeStartDateError();
   }
 }
 
-export type CreateUserParams = Pick<User, 'email' | 'password'>;
+export type CreateUserParams = Pick<AuthCredential, 'email' | 'password'>;
 
 const userService = {
   createUser,
