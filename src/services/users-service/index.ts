@@ -5,16 +5,17 @@ import bcrypt from 'bcrypt';
 import eventsService from '../events-service';
 import { duplicatedEmailError } from './errors';
 
-export async function createUser({ email, password }: CreateUserParams): Promise<User> {
+export async function createUser({ email, password }: CreateUserParams) {
   await canEnrollOrFail();
 
   await validateUniqueEmailOrFail(email);
 
   const hashedPassword = await bcrypt.hash(password, 12);
-  return userRepository.create({
+  const { id } = await userRepository.create({
     email,
     password: hashedPassword,
   });
+  return { id, email };
 }
 
 async function validateUniqueEmailOrFail(email: string) {
