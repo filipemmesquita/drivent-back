@@ -2,7 +2,7 @@ import { HotelReservation } from '@prisma/client';
 import { prisma } from '@/config';
 import connection from '@/config/postgre';
 
-export type HotelReservationDataType = Omit<HotelReservation, "id" | 'createdAt' | 'updatedAt'>;
+export type HotelReservationDataType = Omit<HotelReservation, 'id' | 'createdAt' | 'updatedAt'>;
 
 export async function getHotels() {
   const { rows: hotels } = await connection.query(`
@@ -44,24 +44,26 @@ export async function getHotelsRooms(hotelId: number) {
 export async function reservateHotel(reservationData: HotelReservationDataType) {
   const { userId, acommodationId } = reservationData;
 
-  const hotelReservationDB = await prisma.hotelReservation.findFirst({ where: {userId} });
-  
-  if (hotelReservationDB) {
-    await prisma.hotelReservation.update({ where: { id: hotelReservationDB.id }, data: { acommodationId } });
+  const hotelReservationDB = await prisma.hotelReservation.findFirst({ where: { userId } });
 
-  }else{
-    await prisma.hotelReservation.create({data: {...reservationData}})
-    await prisma.acommodation.update({where:{id: acommodationId}, data:{isOcupped:true}})
+  if (hotelReservationDB) {
+    const previousAcommodationId = hotelReservationDB.acommodationId;
+    await prisma.acommodation.update({ where: { id: previousAcommodationId }, data: { isOcupped: false } });
+
+    await prisma.hotelReservation.update({ where: { id: hotelReservationDB.id }, data: { acommodationId } });
+    await prisma.acommodation.update({ where: { id: acommodationId }, data: { isOcupped: true } });
+  } else {
+    await prisma.hotelReservation.create({ data: { ...reservationData } });
+    await prisma.acommodation.update({ where: { id: acommodationId }, data: { isOcupped: true } });
   }
 }
 
+export async function getReservationInfos(userId: number) {
+  const { roomId } = await getRoomId(userId);
 
-
-export async function getReservationInfos(userId: number){
-  const {roomId} = await getRoomId(userId)
- 
-  if(roomId){
-    const {rows: reservationInfos} = await connection.query(`
+  if (roomId) {
+    const { rows: reservationInfos } = await connection.query(
+      `
   SELECT h."imageUrl", h.name, r."roomNumber", r."modalityType", 
   (SELECT COUNT(a."isOcupped") FROM acommodations a
   JOIN rooms r
@@ -75,28 +77,33 @@ export async function getReservationInfos(userId: number){
   JOIN hotels h
   ON h.id = r."hotelId"
   WHERE hr."userId" = $2
-  `,[roomId, userId])
+  `,
+      [roomId, userId],
+    );
 
-  const absoluteOcuppedTotalValue = reservationInfos[0].confirmedPeoples - 1
+    const absoluteOcuppedTotalValue = reservationInfos[0].confirmedPeoples - 1;
 
-  return {...reservationInfos[0], confirmedPeoples: absoluteOcuppedTotalValue}
-  }else{
-    return []
+    return { ...reservationInfos[0], confirmedPeoples: absoluteOcuppedTotalValue };
+  } else {
+    return [];
   }
 }
 
-async function getRoomId(userId: number){
-  const {rows: room} = await connection.query(`
+async function getRoomId(userId: number) {
+  const { rows: room } = await connection.query(
+    `
   SELECT r."id" as "roomId" FROM "hotelReservations" hr
   JOIN acommodations a
   ON hr."acommodationId" = a.id
   JOIN rooms r
   ON r.id = a."roomId"
-  WHERE hr."userId" = $1`,[userId])
+  WHERE hr."userId" = $1`,
+    [userId],
+  );
 
-  if(room.length > 0){
-    return room[0]
-  }else{
-    return {roomId:null}
+  if (room.length > 0) {
+    return room[0];
+  } else {
+    return { roomId: false };
   }
 }
