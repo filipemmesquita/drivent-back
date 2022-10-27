@@ -54,6 +54,7 @@ type GetUserOrFailResult = Pick<AuthCredential, 'userId' | 'email' | 'password'>
 
 const authenticationService = {
   signIn,
+  createSession,
 };
 
 export default authenticationService;

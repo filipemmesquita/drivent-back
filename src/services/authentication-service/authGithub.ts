@@ -3,19 +3,24 @@ import axios from 'axios';
 import { createGithubUser } from '..';
 import userRepository from '@/repositories/user-repository';
 import { unauthorizedError } from '@/errors';
+import authenticationService from '.';
 
 export async function createOrSignInWithGithub(code: string) {
   const tokenGithub = await exchangeCodeForAccessToken(code);
-  const user = await fetchUser(tokenGithub as string);
+  const { email, id } = await fetchUser(tokenGithub as string);
 
-  if (!user.email || !user.id) {
+  if (!email || !id) {
     throw unauthorizedError();
   }
 
-  const githubUser = await userRepository.findGithubUserByEmail(user.email);
-  githubUser ? 'login' : await createGithubUser({ email: user.email, githubId: user.id });
+  let githubUser = await userRepository.findGithubUserByEmail(email);
+  if (!githubUser) {
+    githubUser = await createGithubUser({ email, githubId: id });
+  }
 
-  const urlCallback = `http://localhost:3000/sign-in?token=${tokenGithub}`;
+  const token = await authenticationService.createSession(githubUser.userId);
+
+  const urlCallback = `http://localhost:3000/sign-in?token=${token}`;
   return urlCallback;
 }
 

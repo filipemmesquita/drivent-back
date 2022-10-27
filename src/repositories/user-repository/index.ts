@@ -27,6 +27,15 @@ async function findGithubUserByEmail(email: string, select?: Prisma.AuthGithubSe
   return prisma.authGithub.findUnique(params);
 }
 
+async function findGithubUserById(userId: number) {
+  const params: Prisma.AuthGithubFindFirstArgs = {
+    where: {
+      userId,
+    },
+  };
+  return prisma.authGithub.findFirst(params);
+}
+
 async function create(user: CreateUserParams) {
   return await prisma.user.create({
     data: {
@@ -41,7 +50,7 @@ async function create(user: CreateUserParams) {
 }
 
 async function createGithubUser(user: CreateGithubUserParams) {
-  return await prisma.user.create({
+  const { id } = await prisma.user.create({
     data: {
       AuthGithub: {
         create: {
@@ -51,6 +60,8 @@ async function createGithubUser(user: CreateGithubUserParams) {
       },
     },
   });
+
+  return await findGithubUserById(id);
 }
 
 const userRepository = {

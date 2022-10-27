@@ -21,12 +21,10 @@ export async function createUser({ email, password }: CreateUserParams) {
 export async function createGithubUser({ email, githubId }: CreateGithubUserParams) {
   await canEnrollOrFail();
 
-  const { id } = await userRepository.createGithubUser({
+  return await userRepository.createGithubUser({
     email,
     githubId,
   });
-
-  return { id, email };
 }
 
 async function validateUniqueEmail(email: string) {
