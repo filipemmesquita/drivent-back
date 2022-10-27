@@ -1,9 +1,19 @@
 import qs from 'query-string';
 import axios from 'axios';
+import { createGithubUser } from '..';
+import userRepository from '@/repositories/user-repository';
+import { unauthorizedError } from '@/errors';
 
-export async function signInWithGithub(code: string) {
+export async function createOrSignInWithGithub(code: string) {
   const tokenGithub = await exchangeCodeForAccessToken(code);
   const user = await fetchUser(tokenGithub as string);
+
+  if (!user.email || !user.id) {
+    throw unauthorizedError();
+  }
+
+  const githubUser = await userRepository.findGithubUserByEmail(user.email);
+  githubUser ? 'login' : await createGithubUser({ email: user.email, githubId: user.id });
 
   const urlCallback = `http://localhost:3000/sign-in?token=${tokenGithub}`;
   return urlCallback;

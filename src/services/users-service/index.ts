@@ -8,7 +8,7 @@ import { duplicatedEmailError } from './errors';
 export async function createUser({ email, password }: CreateUserParams) {
   await canEnrollOrFail();
 
-  await validateUniqueEmailOrFail(email);
+  await validateUniqueEmail(email);
 
   const hashedPassword = await bcrypt.hash(password, 12);
   const { id } = await userRepository.create({
@@ -18,9 +18,22 @@ export async function createUser({ email, password }: CreateUserParams) {
   return { id, email };
 }
 
-async function validateUniqueEmailOrFail(email: string) {
+export async function createGithubUser({ email, githubId }: CreateGithubUserParams) {
+  await canEnrollOrFail();
+
+  const { id } = await userRepository.createGithubUser({
+    email,
+    githubId,
+  });
+
+  return { id, email };
+}
+
+async function validateUniqueEmail(email: string) {
   const userWithSameEmail = await userRepository.findByEmail(email);
-  if (userWithSameEmail) {
+  const githubUserWithSameEmail = await userRepository.findGithubUserByEmail(email);
+
+  if (githubUserWithSameEmail || userWithSameEmail) {
     throw duplicatedEmailError();
   }
 }

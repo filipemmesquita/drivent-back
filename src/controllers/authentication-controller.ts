@@ -20,7 +20,7 @@ export async function redirectToGithub(req: Request, res: Response) {
 export async function signInWithGithub(req: Request, res: Response) {
   const code = req.query.code;
 
-  const url = await authGithub.signInWithGithub(code as string);
+  const url = await authGithub.createOrSignInWithGithub(code as string);
 
   res.redirect(url);
 }
