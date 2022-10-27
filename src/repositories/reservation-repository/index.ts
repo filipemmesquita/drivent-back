@@ -26,3 +26,22 @@ export async function getReservationByUserId(userId: number) {
   });
   return reservation;
 }
+
+export async function create(data: CreateReservationParams) {
+  return prisma.reservation.create({
+    data,
+  });
+}
+
+export type CreateReservationParams = Omit<Reservation, 'id' | 'createdAt' | 'updatedAt'>;
+
+const reservationRepository = {
+  getReservationByUserId,
+  getReservationHostingModality,
+  getHostingById,
+  getReservationTicketsModality,
+  getTicketById,
+  create,
+};
+
+export default reservationRepository;
