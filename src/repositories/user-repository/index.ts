@@ -28,9 +28,23 @@ async function create(user: CreateUserParams) {
   });
 }
 
+async function createGithubUser(user: CreateUserParams) {
+  return await prisma.user.create({
+    data: {
+      AuthGithub: {
+        create: {
+          email: user.email,
+          githubId: user.githubId,
+        },
+      },
+    },
+  });
+}
+
 const userRepository = {
   findByEmail,
   create,
+  createGithubUser,
 };
 
 export default userRepository;
