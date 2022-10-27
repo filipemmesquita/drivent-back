@@ -15,6 +15,18 @@ async function findByEmail(email: string, select?: Prisma.AuthCredentialSelect) 
   return prisma.authCredential.findUnique(params);
 }
 
+async function findGithubUserByEmail(email: string, select?: Prisma.AuthGithubSelect) {
+  const params: Prisma.AuthGithubFindUniqueArgs = {
+    where: {
+      email,
+    },
+  };
+  if (select) {
+    params.select = select;
+  }
+  return prisma.authGithub.findUnique(params);
+}
+
 async function create(user: CreateUserParams) {
   return await prisma.user.create({
     data: {
@@ -45,6 +57,7 @@ const userRepository = {
   findByEmail,
   create,
   createGithubUser,
+  findGithubUserByEmail,
 };
 
 export default userRepository;
