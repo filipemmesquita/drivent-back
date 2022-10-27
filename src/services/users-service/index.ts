@@ -1,6 +1,6 @@
 import { cannotEnrollBeforeStartDateError } from '@/errors';
 import userRepository from '@/repositories/user-repository';
-import { AuthCredential, User } from '@prisma/client';
+import { AuthCredential, AuthGithub, User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import eventsService from '../events-service';
 import { duplicatedEmailError } from './errors';
@@ -34,6 +34,7 @@ async function canEnrollOrFail() {
 }
 
 export type CreateUserParams = Pick<AuthCredential, 'email' | 'password'>;
+export type CreateGithubUserParams = Pick<AuthGithub, 'email' | 'githubId'>;
 
 const userService = {
   createUser,

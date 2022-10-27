@@ -1,5 +1,5 @@
 import { prisma } from '@/config';
-import { CreateUserParams } from '@/services';
+import { CreateGithubUserParams, CreateUserParams } from '@/services';
 import { Prisma } from '@prisma/client';
 
 async function findByEmail(email: string, select?: Prisma.AuthCredentialSelect) {
@@ -40,7 +40,7 @@ async function create(user: CreateUserParams) {
   });
 }
 
-async function createGithubUser(user: CreateUserParams) {
+async function createGithubUser(user: CreateGithubUserParams) {
   return await prisma.user.create({
     data: {
       AuthGithub: {
