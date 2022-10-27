@@ -20,7 +20,14 @@ export async function createOrSignInWithGithub(code: string) {
 
   const token = await authenticationService.createSession(githubUser.userId);
 
-  const urlCallback = `http://localhost:3000/sign-in?token=${token}`;
+  const dataUser = {
+    token,
+    email,
+    userId: githubUser.userId,
+  };
+  const queryStrings = qs.stringify(dataUser);
+  const urlCallback = `http://localhost:3000/dashboard?${queryStrings}`;
+
   return urlCallback;
 }
 
