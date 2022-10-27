@@ -29,8 +29,13 @@ export async function getReservationByUserId(userId: number) {
       Hosting: {
         select: {
           modality: true,
-        },
+        },  
       },
+      Ticket:{
+        select:{
+          modality:true,
+        }
+      }
     },
     where: {
       userId,
