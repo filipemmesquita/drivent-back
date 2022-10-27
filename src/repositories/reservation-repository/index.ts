@@ -10,7 +10,12 @@ export async function getReservationHostingModality(): Promise<Hosting[]> {
   const hostingsModality = await prisma.hosting.findMany();
   return hostingsModality;
 }
-
+export async function getHostingById(hostingId: number): Promise<Hosting> {
+  const hosting = await prisma.hosting.findFirst({
+    where: { id: hostingId },
+  });
+  return hosting;
+}
 export async function getReservationByUserId(userId: number) {
   const reservation = await prisma.reservation.findFirst({
     select: {
