@@ -1,10 +1,38 @@
 import qs from 'query-string';
+import axios from 'axios';
 
 export async function signInWithGithub(code: string) {
-  return {
-    user: 'example',
-    token: 'example',
+  const tokenGithub = await exchangeCodeForAccessToken(code);
+  const user = await fetchUser(tokenGithub as string);
+
+  const urlCallback = `http://localhost:3000/sign-in?token=${tokenGithub}`;
+  return urlCallback;
+}
+
+async function exchangeCodeForAccessToken(code: string) {
+  const body = {
+    grant_type: 'authorization_code',
+    client_id: process.env.CLIENT_ID,
+    client_secret: process.env.CLIENT_SECRET,
+    code,
   };
+  const { data } = await axios.post('https://github.com/login/oauth/access_token', body, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  const parsedData = qs.parse(data);
+  return parsedData.access_token;
+}
+
+async function fetchUser(token: string) {
+  const response = await axios.get('https://api.github.com/user', {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
 }
 
 export async function getUrlGithub() {

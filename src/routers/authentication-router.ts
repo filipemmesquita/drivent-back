@@ -7,6 +7,6 @@ const authenticationRouter = Router();
 
 authenticationRouter.post('/sign-in', validateBody(signInSchema), singInPost);
 authenticationRouter.get('/github', redirectToGithub);
-authenticationRouter.post('/github/sign-in', signInWithGithub);
+authenticationRouter.get('/github/sign-in', signInWithGithub);
 
 export { authenticationRouter };
