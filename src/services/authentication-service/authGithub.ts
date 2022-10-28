@@ -5,6 +5,8 @@ import userRepository from '@/repositories/user-repository';
 import { unauthorizedError } from '@/errors';
 import authenticationService from '.';
 
+const GITHUB_AUTH_URL = 'https://github.com/login/oauth';
+
 export async function createOrSignInWithGithub(code: string) {
   const tokenGithub = await exchangeCodeForAccessToken(code);
   const { email, id } = await fetchUser(tokenGithub as string);
@@ -38,7 +40,7 @@ async function exchangeCodeForAccessToken(code: string) {
     client_secret: process.env.CLIENT_SECRET,
     code,
   };
-  const { data } = await axios.post('https://github.com/login/oauth/access_token', body, {
+  const { data } = await axios.post(`${GITHUB_AUTH_URL}/access_token`, body, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -58,18 +60,16 @@ async function fetchUser(token: string) {
 }
 
 export async function getUrlGithub() {
-  const GITHUB_AUTH_URL = 'https://github.com/login/oauth/authorize';
-
   const params = {
     response_type: 'code',
     scope: 'user public_repo',
     client_id: process.env.CLIENT_ID,
     redirect_uri: process.env.REDIRECT_URL,
-    state: 'driventss',
+    state: 'drivents',
   };
 
   const queryStrings = qs.stringify(params);
-  const authorizationUrl = `${GITHUB_AUTH_URL}?${queryStrings}`;
+  const authorizationUrl = `${GITHUB_AUTH_URL}/authorize?${queryStrings}`;
 
   return authorizationUrl;
 }
