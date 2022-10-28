@@ -1,27 +1,46 @@
 import { PrismaClient, Hotel, Room } from "@prisma/client";
+import { hotels, rooms, hotelsModalities } from "./seedData";
+import connection from "../src/config/postgre"
 const prisma = new PrismaClient()
-import { hotels, rooms } from "./seedData";
 
-type HotelDataType = Omit<Hotel, "id" | "createdAt" | "updatedAt">
-type RoomDataType = Omit<Room, "id" | "createdAt" | "updatedAt">
+
+type HotelDataType = Omit<Hotel, "createdAt" | "updatedAt">
+
+export async function seedHotelsModality(){
+    const modalityDB = await prisma.acommodationType.findFirst()
+    if(!modalityDB){
+        for(let modality of hotelsModalities){
+            const newModality: any = {...modality}
+            await prisma.acommodationType.create({data: newModality})
+        }
+    }
+}
 
 export async function seedHotels(){
     const hotelDB = await prisma.hotel.findFirst()
     if(!hotelDB){
         hotels.map(async (hotel: HotelDataType) => {
-            await prisma.hotel.create({data: hotel})
+            const {id, name, imageUrl, acommodationTypeId} = hotel
+            await connection.query(`INSERT INTO hotels (id, name, "imageUrl", "acommodationTypeId")
+            VALUES ($1, $2, $3, $4)    
+            `,[id, name, imageUrl, acommodationTypeId])
         })
     }
 }
 
-export async function seedRoms(){
+export async function seedRooms(){
     const roomDB = await prisma.room.findFirst()
     if(!roomDB){
-        rooms.map(hotelRooms => {
-            hotelRooms.map(async (room: RoomDataType) => {
-                await prisma.room.create({data: room})
-            })
-        })
+        for(let hotelRooms of rooms){
+            for(let room of hotelRooms){
+                if(room.modalityType !== undefined){
+                    const {roomNumber, hotelId, modalityType} = room
+                    await connection.query(`
+                    INSERT INTO rooms ("roomNumber", "hotelId", "modalityType") 
+                    VALUES ($1, $2, $3)`,[roomNumber, hotelId, modalityType])
+                }
+            }
+        }
     }
 }
 
@@ -49,8 +68,12 @@ export async function generateAcommodations(){
             }
         }else{
             for(let i = 0; i < numOfAcommodations; i++){
-                const acommodation: any = {isOcupped:randomSate, roomId: room.id}
-                await prisma.acommodation.create({data: acommodation})
+                const newStateIndex = Math.floor(Math.random()*acommodationOccupationStates.length)
+                const newRandomState = acommodationOccupationStates[newStateIndex]
+                if(newRandomState !== "full"){
+                    const acommodation: any = {isOcupped:newRandomState, roomId: room.id}
+                    await prisma.acommodation.create({data: acommodation})
+                }
             }
         } 
     }

@@ -1,4 +1,13 @@
 import { Room } from "@prisma/client"
+
+
+const hotelsModalities = [
+    {id: 1, type: "Single_Double_Triple"},
+    {id: 2, type: "Single_Double"},
+    {id: 3, type: "Single"}
+]
+
+
 const hotels = [
     {
         id:1,
@@ -18,6 +27,7 @@ const hotels = [
     }
 ]
 
+
 function getRoomModality(limit: number){
     const roomModalityTypes = ["Single","Double", "Triple"]
     let index = Math.floor(Math.random()*roomModalityTypes.length - limit)
@@ -31,15 +41,16 @@ function getPadNumber(number: number) {
 }
 
 function generateHotelsRooms(startRoomNumber: number, endRoomNumber: number, hotelId: number, limit: number){
-    const rooms: Room[] | any = []
+    const rooms: any = []
 
-    for(let i = startRoomNumber; i <= endRoomNumber;i++){
+    for(let i = startRoomNumber; i <= endRoomNumber; i++){
             const randomModality = getRoomModality(limit)
             const roomNumber = getPadNumber(i)
-            const room = {roomNumber, hotelId, modalityType: randomModality}
-            rooms.push(room)
+            if(hotelId && hotelId !== undefined){
+                const room = {roomNumber, hotelId, modalityType: randomModality}
+                rooms.push(room)
+            }
     }
-
     return rooms
 }
 
@@ -50,4 +61,4 @@ const drivenWorldRooms = generateHotelsRooms(201, 230, 3, 2)
 const rooms = [drivenResortRooms, drivenPalaceRooms, drivenWorldRooms]
 
 
-export {hotels, rooms}
+export {hotelsModalities, hotels, rooms}

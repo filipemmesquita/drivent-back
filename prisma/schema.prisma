@@ -17,6 +17,7 @@ model User {
   Session        Session[]
   Enrollment     Enrollment[]
   Reservation    Reservation[]
+  HotelReservation HotelReservation[]
   
   AuthGithub     AuthGithub[]
   AuthCredential AuthCredential[]
@@ -155,12 +156,12 @@ model Hotel {
   imageUrl           String
   acommodationTypeId Int
   AcommodationType   AcommodationType @relation(fields: [acommodationTypeId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @default(now()) @updatedAt
 
 
+  Room             Room[]
   @@map("hotels")
-  Room Room[]
 }
 
 model Acommodation {
@@ -173,6 +174,7 @@ model Acommodation {
   updatedAt DateTime @default(now()) @updatedAt
 
   @@map("acommodations")
+  HotelReservation HotelReservation[]
 }
 
 enum RoomModalityType {
@@ -182,15 +184,29 @@ enum RoomModalityType {
 }
 
 model Room {
-  id         Int   @id @default(autoincrement())
-  roomNumber String
+  id           Int              @id @default(autoincrement())
+  roomNumber   String
   modalityType RoomModalityType @default(Single)
-  hotelId    Int
-  Hotel      Hotel @relation(fields: [hotelId], references: [id])
+  hotelId      Int
+  Hotel        Hotel            @relation(fields: [hotelId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
+  Acommodation     Acommodation[]
+
   @@map("rooms")
-  Acommodation Acommodation[]
+}
+
+model HotelReservation {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  acommodationId Int
+  User           User         @relation(fields: [userId], references: [id])
+  Acommodation   Acommodation @relation(fields: [acommodationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("hotelReservations")
 }
