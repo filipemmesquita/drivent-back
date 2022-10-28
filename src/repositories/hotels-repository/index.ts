@@ -101,7 +101,6 @@ async function getRoomId(userId: number) {
     [userId],
   );
 
-
   if (room.length > 0) {
     return room[0];
   } else {
