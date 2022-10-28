@@ -24,6 +24,7 @@ export async function getReservationByUserId(userId: number) {
           modality: true,
         },
       },
+      totalPrice: true,
     },
     where: {
       userId,
