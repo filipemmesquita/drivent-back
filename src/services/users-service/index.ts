@@ -1,41 +1,61 @@
 import { cannotEnrollBeforeStartDateError } from '@/errors';
 import userRepository from '@/repositories/user-repository';
-import { User } from '@prisma/client';
+import { AuthCredential, AuthGithub, User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import eventsService from '../events-service';
 import { duplicatedEmailError } from './errors';
 
-export async function createUser({ email, password }: CreateUserParams): Promise<User> {
+async function createUser({ email, password }: CreateUserParams) {
   await canEnrollOrFail();
 
-  await validateUniqueEmailOrFail(email);
+  await validateUniqueEmail(email);
 
   const hashedPassword = await bcrypt.hash(password, 12);
-  return userRepository.create({
+  const { id } = await userRepository.create({
     email,
     password: hashedPassword,
   });
+  return { id, email };
 }
 
-async function validateUniqueEmailOrFail(email: string) {
+async function createGithubUser({ email, githubId }: CreateGithubUserParams) {
+  await canEnrollOrFail();
+
+  return await userRepository.createGithubUser({
+    email,
+    githubId,
+  });
+}
+
+async function validateUniqueEmail(email: string) {
   const userWithSameEmail = await userRepository.findByEmail(email);
-  if (userWithSameEmail) {
+  const githubUserWithSameEmail = await userRepository.findGithubUserByEmail(email);
+
+  if (githubUserWithSameEmail || userWithSameEmail) {
     throw duplicatedEmailError();
   }
 }
 
+async function findGithubUserByEmail(email: string) {
+  const user = await userRepository.findGithubUserByEmail(email);
+  return user;
+}
+
 async function canEnrollOrFail() {
   const canEnroll = await eventsService.isCurrentEventActive();
- 
+
   if (!canEnroll) {
     throw cannotEnrollBeforeStartDateError();
   }
 }
 
-export type CreateUserParams = Pick<User, 'email' | 'password'>;
+export type CreateUserParams = Pick<AuthCredential, 'email' | 'password'>;
+export type CreateGithubUserParams = Pick<AuthGithub, 'email' | 'githubId'>;
 
 const userService = {
   createUser,
+  createGithubUser,
+  findGithubUserByEmail,
 };
 
 export * from './errors';

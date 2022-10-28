@@ -1,0 +1,74 @@
+import qs from 'query-string';
+import axios from 'axios';
+import userService from '../users-service/index';
+import { unauthorizedError } from '@/errors';
+import authenticationService from '.';
+
+const GITHUB_AUTH_URL = 'https://github.com/login/oauth';
+
+export async function createOrSignInWithGithub(code: string) {
+  const tokenGithub = await exchangeCodeForAccessToken(code);
+  const { email, id } = await fetchUser(tokenGithub as string);
+
+  if (!email || !id) {
+    throw unauthorizedError();
+  }
+
+  let githubUser = await userService.findGithubUserByEmail(email);
+  if (!githubUser) {
+    githubUser = await userService.createGithubUser({ email, githubId: id });
+  }
+
+  const token = await authenticationService.createSession(githubUser.userId);
+
+  const dataUser = {
+    token,
+    user: {
+      email,
+      userId: githubUser.userId,
+    },
+  };
+
+  return dataUser;
+}
+
+async function exchangeCodeForAccessToken(code: string) {
+  const body = {
+    grant_type: 'authorization_code',
+    client_id: process.env.CLIENT_ID,
+    client_secret: process.env.CLIENT_SECRET,
+    code,
+  };
+  const { data } = await axios.post(`${GITHUB_AUTH_URL}/access_token`, body, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  const parsedData = qs.parse(data);
+  return parsedData.access_token;
+}
+
+async function fetchUser(token: string) {
+  const response = await axios.get('https://api.github.com/user', {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+}
+
+export async function getUrlGithub() {
+  const params = {
+    response_type: 'code',
+    scope: 'user public_repo',
+    client_id: process.env.CLIENT_ID,
+    redirect_uri: process.env.REDIRECT_URL,
+    state: 'drivents',
+  };
+
+  const queryStrings = qs.stringify(params);
+  const authorizationUrl = `${GITHUB_AUTH_URL}/authorize?${queryStrings}`;
+
+  return authorizationUrl;
+}

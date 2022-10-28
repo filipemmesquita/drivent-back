@@ -1,7 +1,7 @@
 import sessionRepository from '@/repositories/session-repository';
 import userRepository from '@/repositories/user-repository';
 import { exclude } from '@/utils/prisma-utils';
-import { User } from '@prisma/client';
+import { AuthCredential, User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { invalidCredentialsError } from './errors';
@@ -13,7 +13,7 @@ async function signIn(params: SignInParams): Promise<SignInResult> {
 
   await validatePasswordOrFail(password, user.password);
 
-  const token = await createSession(user.id);
+  const token = await createSession(user.userId);
 
   return {
     user: exclude(user, 'password'),
@@ -22,7 +22,7 @@ async function signIn(params: SignInParams): Promise<SignInResult> {
 }
 
 async function getUserOrFail(email: string): Promise<GetUserOrFailResult> {
-  const user = await userRepository.findByEmail(email, { id: true, email: true, password: true });
+  const user = await userRepository.findByEmail(email, { userId: true, email: true, password: true });
   if (!user) throw invalidCredentialsError();
 
   return user;
@@ -43,17 +43,18 @@ async function validatePasswordOrFail(password: string, userPassword: string) {
   if (!isPasswordValid) throw invalidCredentialsError();
 }
 
-export type SignInParams = Pick<User, 'email' | 'password'>;
+export type SignInParams = Pick<AuthCredential, 'email' | 'password'>;
 
 type SignInResult = {
-  user: Pick<User, 'id' | 'email'>;
+  user: Pick<AuthCredential, 'userId' | 'email'>;
   token: string;
 };
 
-type GetUserOrFailResult = Pick<User, 'id' | 'email' | 'password'>;
+type GetUserOrFailResult = Pick<AuthCredential, 'userId' | 'email' | 'password'>;
 
 const authenticationService = {
   signIn,
+  createSession,
 };
 
 export default authenticationService;
