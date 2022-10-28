@@ -65,6 +65,7 @@ async function main() {
   console.log({ event });
 
 }
+}
 
 main()
   .catch((e) => {
@@ -73,4 +74,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-  });
+  })
