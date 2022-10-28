@@ -1,7 +1,6 @@
 import qs from 'query-string';
 import axios from 'axios';
-import { createGithubUser } from '..';
-import userRepository from '@/repositories/user-repository';
+import userService from '../users-service/index';
 import { unauthorizedError } from '@/errors';
 import authenticationService from '.';
 
@@ -15,9 +14,9 @@ export async function createOrSignInWithGithub(code: string) {
     throw unauthorizedError();
   }
 
-  let githubUser = await userRepository.findGithubUserByEmail(email);
+  let githubUser = await userService.findGithubUserByEmail(email);
   if (!githubUser) {
-    githubUser = await createGithubUser({ email, githubId: id });
+    githubUser = await userService.createGithubUser({ email, githubId: id });
   }
 
   const token = await authenticationService.createSession(githubUser.userId);

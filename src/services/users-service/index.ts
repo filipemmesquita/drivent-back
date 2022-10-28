@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt';
 import eventsService from '../events-service';
 import { duplicatedEmailError } from './errors';
 
-export async function createUser({ email, password }: CreateUserParams) {
+async function createUser({ email, password }: CreateUserParams) {
   await canEnrollOrFail();
 
   await validateUniqueEmail(email);
@@ -18,7 +18,7 @@ export async function createUser({ email, password }: CreateUserParams) {
   return { id, email };
 }
 
-export async function createGithubUser({ email, githubId }: CreateGithubUserParams) {
+async function createGithubUser({ email, githubId }: CreateGithubUserParams) {
   await canEnrollOrFail();
 
   return await userRepository.createGithubUser({
@@ -36,6 +36,11 @@ async function validateUniqueEmail(email: string) {
   }
 }
 
+async function findGithubUserByEmail(email: string) {
+  const user = await userRepository.findGithubUserByEmail(email);
+  return user;
+}
+
 async function canEnrollOrFail() {
   const canEnroll = await eventsService.isCurrentEventActive();
 
@@ -49,6 +54,8 @@ export type CreateGithubUserParams = Pick<AuthGithub, 'email' | 'githubId'>;
 
 const userService = {
   createUser,
+  createGithubUser,
+  findGithubUserByEmail,
 };
 
 export * from './errors';
