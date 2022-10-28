@@ -31,11 +31,12 @@ export async function getReservationByUserId(userId: number) {
           modality: true,
         },  
       },
-      Ticket:{
-        select:{
-          modality:true,
-        }
-      }
+      Ticket: {
+        select: {
+          modality: true,
+        },
+      },
+      totalPrice: true,
     },
     where: {
       userId,
