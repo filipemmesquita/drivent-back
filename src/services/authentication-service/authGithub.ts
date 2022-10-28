@@ -22,13 +22,13 @@ export async function createOrSignInWithGithub(code: string) {
 
   const dataUser = {
     token,
-    email,
-    userId: githubUser.userId,
+    user: {
+      email,
+      userId: githubUser.userId,
+    },
   };
-  const queryStrings = qs.stringify(dataUser);
-  const urlCallback = `http://localhost:3000/dashboard?${queryStrings}`;
 
-  return urlCallback;
+  return dataUser;
 }
 
 async function exchangeCodeForAccessToken(code: string) {
