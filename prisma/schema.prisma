@@ -11,32 +11,32 @@ datasource db {
 }
 
 model User {
-  id             Int           @id @default(autoincrement())
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  Session        Session[]
-  Enrollment     Enrollment[]
-  Reservation    Reservation[]
+  id               Int                @id @default(autoincrement())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  Session          Session[]
+  Enrollment       Enrollment[]
+  Reservation      Reservation[]
   HotelReservation HotelReservation[]
-  
+
   AuthGithub     AuthGithub[]
   AuthCredential AuthCredential[]
 }
 
 model AuthGithub {
-  id          Int           @id @default(autoincrement())
-  email       String        @unique
-  githubId    Int           @unique
-  userId      Int
-  User        User     @relation(fields: [userId], references: [id])
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  githubId Int    @unique
+  userId   Int
+  User     User   @relation(fields: [userId], references: [id])
 }
 
 model AuthCredential {
-  id          Int           @id @default(autoincrement())
-  email       String        @unique @db.VarChar(255)
-  password    String        @db.VarChar(255)
-  userId      Int
-  User        User     @relation(fields: [userId], references: [id])
+  id       Int    @id @default(autoincrement())
+  email    String @unique @db.VarChar(255)
+  password String @db.VarChar(255)
+  userId   Int
+  User     User   @relation(fields: [userId], references: [id])
 }
 
 model Session {
@@ -160,7 +160,7 @@ model Hotel {
   updatedAt          DateTime         @default(now()) @updatedAt
 
 
-  Room             Room[]
+  Room Room[]
   @@map("hotels")
 }
 
@@ -173,8 +173,8 @@ model Acommodation {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  @@map("acommodations")
   HotelReservation HotelReservation[]
+  @@map("acommodations")
 }
 
 enum RoomModalityType {
@@ -193,7 +193,7 @@ model Room {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  Acommodation     Acommodation[]
+  Acommodation Acommodation[]
 
   @@map("rooms")
 }
@@ -209,4 +209,31 @@ model HotelReservation {
   updatedAt DateTime @default(now()) @updatedAt
 
   @@map("hotelReservations")
+}
+
+enum ActivityLocationType {
+  Auditorio_Principal  @map("Auditório Principal")
+  Auditorio_Latel      @map("Auditório Lateral")
+  Sala_De_Workshop     @map("Sala de Workshop")
+}
+
+model ActivityLocation {
+  id       Int                  @id @default(autoincrement())
+  location ActivityLocationType
+  Activity Activity[]
+}
+
+model Activity {
+  id                 Int      @id @default(autoincrement())
+  activityLocationId Int
+  title              String
+  startAt            DateTime
+  endsAt             DateTime
+  vacancies          Int
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @default(now()) @updatedAt
+
+  ActivityLocation ActivityLocation @relation(fields: [activityLocationId], references: [id])
+
+  @@map("activities")
 }
