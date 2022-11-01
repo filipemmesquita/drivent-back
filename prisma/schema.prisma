@@ -213,22 +213,25 @@ model HotelReservation {
 
 enum ActivityLocationType {
   Auditorio_Principal  @map("Auditório Principal")
-  Auditorio_Latel      @map("Auditório Lateral")
+  Auditorio_Lateral      @map("Auditório Lateral")
   Sala_De_Workshop     @map("Sala de Workshop")
 }
 
 model ActivityLocation {
   id       Int                  @id @default(autoincrement())
   location ActivityLocationType
-  Activity Activity[]
+  Activity Activitie[]
+
+  @@map("activitiesLocations")
 }
 
-model Activity {
+model Activitie {
   id                 Int      @id @default(autoincrement())
   activityLocationId Int
+  date               DateTime
   title              String
-  startAt            DateTime
-  endsAt             DateTime
+  startAt            Int
+  endsAt             Int
   vacancies          Int
   createdAt          DateTime @default(now())
   updatedAt          DateTime @default(now()) @updatedAt
