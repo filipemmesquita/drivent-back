@@ -1,6 +1,7 @@
 import { PrismaClient, Activitie } from '@prisma/client';
 import seedActivitiesLocations from './seedActivitieLocation';
 import dayjs from 'dayjs';
+import set from "date-fns/set"
 
 const prisma = new PrismaClient();
 
@@ -14,25 +15,25 @@ for (let i = 0; i < 3; i++) {
       activityLocationId:1,
       title: `Minecraft: montando o PC ideal`,
       date: dayjs(`2022/10/2${i + 2}`).toDate(),
-      startAt:9,
-      endsAt:10,
+      startAt:new Date("2022-11-21T10:00:31.820Z"),
+      endsAt: new Date("2022-11-21T12:00:31.820Z"),
       vacancies: 25
     },
     {
       activityLocationId:2,
       title: 'LoL: montando o PC ideal',
       date: dayjs(`2022/10/2${i + 2}`).toDate(),
-      startAt:11,
-      endsAt:12,
+      startAt:new Date("2022-11-21T09:00:31.820Z"),
+      endsAt:new Date("2022-11-21T11:30:31.820Z"),
       vacancies: 22
     },
     {
       activityLocationId:3,
       title: 'LoL: montando o PC ideal',
       date: dayjs(`2022/10/2${i + 2}`).toDate(),
-      startAt:10,
-      endsAt:12,
-      vacancies: 27
+      startAt:new Date("2022-11-21T09:00:31.820Z"),
+      endsAt:new Date("2022-11-21T10:00:31.820Z"),
+      vacancies: 0
     }
   );
 }

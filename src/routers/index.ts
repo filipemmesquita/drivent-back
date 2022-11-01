@@ -4,3 +4,4 @@ export * from './events-router';
 export * from './enrollments-router';
 export * from './reservation-router';
 export * from './hotels-router'
+export * from './activities-router'

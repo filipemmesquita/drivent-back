@@ -12,7 +12,7 @@ import {
   usersRouter, authenticationRouter, 
   eventsRouter, enrollmentsRouter, 
   reservationRouter, 
-  hotelRouter } from '@/routers';
+  hotelRouter, activitiesRouter } from '@/routers';
 
 const app = express();
 app
@@ -25,6 +25,7 @@ app
   .use('/enrollments', enrollmentsRouter)
   .use('/reservation', reservationRouter)
   .use('/hotels', hotelRouter)
+  .use('/activities', activitiesRouter)
   .use(handleApplicationErrors);
 
 export function init(): Promise<Express> {
