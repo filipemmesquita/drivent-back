@@ -210,3 +210,14 @@ model HotelReservation {
 
   @@map("hotelReservations")
 }
+
+model Activitie {
+  id             Int          @id @default(autoincrement())
+  title          String
+  date           DateTime
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  @@map("activities")
+}
