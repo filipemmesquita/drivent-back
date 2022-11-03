@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { seedHotels } from './seedHotels';
 import { seedRooms } from './seedRooms';
 import { seedTickets, seedHostings } from './seedHostings';
-import { seedActivities } from './seedActivitie';
+import { seedActivities } from './seedActivity';
 
 const prisma = new PrismaClient();
 
