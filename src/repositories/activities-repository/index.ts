@@ -1,3 +1,4 @@
+import { prisma } from '@/config';
 import connection from '@/config/postgre';
 
 async function getActivities() {
@@ -12,4 +13,14 @@ async function getActivities() {
   return activities;
 }
 
-export { getActivities };
+async function getActivitiesDays() {
+  const days = await prisma.activitie.findMany({
+    distinct: ['date'],
+    select: {
+      date: true,
+    },
+  });
+  return days;
+}
+
+export { getActivities, getActivitiesDays };

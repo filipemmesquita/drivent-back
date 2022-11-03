@@ -1,7 +1,6 @@
 import { PrismaClient, Activitie } from '@prisma/client';
 import seedActivitiesLocations from './seedActivitieLocation';
 import dayjs from 'dayjs';
-import set from "date-fns/set"
 
 const prisma = new PrismaClient();
 

@@ -1,10 +1,10 @@
-import { Router } from "express";
-import { authenticateToken } from "@/middlewares";
-import { getActivities } from "@/controllers/activitie-controller";
+import { getActivities, getActivitiesDays } from '@/controllers/activitie-controller';
+import { authenticateToken } from '@/middlewares';
+import { Router } from 'express';
 
-const activitiesRouter = Router()
+const activityRouter = Router();
 
-activitiesRouter.get("/", authenticateToken, getActivities)
+activityRouter.get('/', authenticateToken, getActivities);
+activityRouter.get('/days', authenticateToken, getActivitiesDays);
 
-
-export {activitiesRouter}
+export { activityRouter };
