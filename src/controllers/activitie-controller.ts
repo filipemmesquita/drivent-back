@@ -3,7 +3,9 @@ import * as activitiesServices from '@/services/activities-services';
 import httpStatus from 'http-status';
 
 export async function getActivities(req: Request, res: Response) {
-  const activities = await activitiesServices.getActivities();
+  const { date } = req.query;
+
+  const activities = await activitiesServices.getActivities(date as string);
 
   res.status(200).send(activities);
 }
