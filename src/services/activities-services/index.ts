@@ -49,3 +49,7 @@ function checkTimeConflict(newStart: dayjs.Dayjs, newEnd: dayjs.Dayjs, oldStart:
     throw timeConflict();
   }
 }
+
+export async function removeUserFromActivity(userId: number, activitieId: number) {
+  return await activitieRepository.deleteUsersActivities(userId, activitieId);
+}
