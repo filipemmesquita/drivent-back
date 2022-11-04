@@ -44,3 +44,22 @@ async function getUserActivities(userId:number){
   })
   return activities;
 }
+
+async function createUsersActivities(userId: number, activitieId: number) {
+  const usersActivities = prisma.usersActivities.create({
+    data: {
+      userId,
+      activitieId,
+    },
+  });
+  const updateActivitie = prisma.activitie.update({
+    where: {
+      id: activitieId,
+    },
+    data: {
+      vacancies: { decrement: 1 },
+    },
+  });
+  await prisma.$transaction([usersActivities, updateActivitie]);
+}
+
