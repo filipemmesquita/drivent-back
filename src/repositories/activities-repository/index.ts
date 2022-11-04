@@ -32,3 +32,15 @@ async function getSingleActivity(activitieId:number){
   return activity;
 }
 
+async function getUserActivities(userId:number){
+  const activities = await prisma.activitie.findMany({
+    where:{
+      UsersActivities:{
+        some:{
+          userId,
+        }
+      }
+    }
+  })
+  return activities;
+}
