@@ -63,3 +63,24 @@ async function createUsersActivities(userId: number, activitieId: number) {
   await prisma.$transaction([usersActivities, updateActivitie]);
 }
 
+async function deleteUsersActivities(userId: number, activitieId: number) {
+  const usersActivities = prisma.usersActivities.deleteMany({
+    where: {
+      userId,
+      activitieId,
+    },
+  });
+  const updateActivitie = prisma.activitie.update({
+    where: {
+      id: activitieId,
+    },
+    data: {
+      vacancies: { increment: 1 },
+    },
+  });
+  await prisma.$transaction([usersActivities, updateActivitie]);
+}
+
+
+
+export { getActivities, getActivitiesDays, createUsersActivities, deleteUsersActivities, getSingleActivity, getUserActivities };
