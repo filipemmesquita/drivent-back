@@ -23,4 +23,12 @@ async function getActivitiesDays() {
   return days;
 }
 
-export { getActivities, getActivitiesDays };
+async function getSingleActivity(activitieId:number){
+  const activity = await prisma.activitie.findFirst({
+    where:{
+      id:activitieId,
+    },
+  })
+  return activity;
+}
+
