@@ -252,5 +252,6 @@ model UsersActivities {
 
   Activitie Activitie @relation(fields: [activitieId], references: [id])
   User      User      @relation(fields: [userId], references: [id])
+  @@unique([userId,activitieId])
   @@map("usersActivities")
 }
