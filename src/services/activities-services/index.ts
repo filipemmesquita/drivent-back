@@ -18,3 +18,34 @@ export async function getActivitiesDays() {
     return `${weekName}, ${callendarTime}`;
   });
 }
+
+export async function registerUserToActivity(userId: number, activitieId: number) {
+  const newActivity = await activitieRepository.getSingleActivity(activitieId);
+  if (newActivity.vacancies <= 0) throw noVacanciesError();
+  const userActivities = await activitieRepository.getUserActivities(userId);
+  userActivities.forEach((activity) => {
+    if (dayjs(newActivity.date).isSame(activity.date)) {
+      const newStart = dayjs(newActivity.startAt, 'HH:mm:ss');
+      const newEnd = dayjs(newActivity.endsAt, 'HH:mm:ss');
+      const oldStart = dayjs(activity.startAt, 'HH:mm:ss');
+      const oldEnd = dayjs(activity.endsAt, 'HH:mm:ss');
+      checkTimeConflict(newStart,newEnd,oldStart,oldEnd);
+    }
+  });
+  return await activitieRepository.createUsersActivities(userId, activitieId);
+}
+
+function checkTimeConflict(newStart: dayjs.Dayjs, newEnd: dayjs.Dayjs, oldStart: dayjs.Dayjs, oldEnd: dayjs.Dayjs) {
+  if (
+    ((newStart.isSame(oldStart) || newStart.isAfter(oldStart)) && newStart.isBefore(oldEnd)) ||
+    (newEnd.isAfter(oldStart) && (newEnd.isSame(oldEnd) || newEnd.isBefore(oldEnd)))
+  ) {
+    throw timeConflict();
+  }
+  if (
+    ((oldStart.isSame(newStart) || oldStart.isAfter(newStart)) && oldStart.isBefore(newEnd)) ||
+    (oldEnd.isAfter(newStart) && (oldEnd.isSame(newEnd) || oldEnd.isBefore(newEnd)))
+  ) {
+    throw timeConflict();
+  }
+}
