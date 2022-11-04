@@ -1,6 +1,7 @@
 import * as activitieRepository from '@/repositories/activities-repository';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt';
+import { noVacanciesError, timeConflict } from './errors';
 
 dayjs.locale('pt');
 
@@ -49,3 +50,6 @@ function checkTimeConflict(newStart: dayjs.Dayjs, newEnd: dayjs.Dayjs, oldStart:
   }
 }
 
+export async function removeUserFromActivity(userId: number, activitieId: number) {
+  return await activitieRepository.deleteUsersActivities(userId, activitieId);
+}
