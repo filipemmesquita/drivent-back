@@ -53,3 +53,11 @@ function checkTimeConflict(newStart: dayjs.Dayjs, newEnd: dayjs.Dayjs, oldStart:
 export async function removeUserFromActivity(userId: number, activitieId: number) {
   return await activitieRepository.deleteUsersActivities(userId, activitieId);
 }
+
+export async function checkRegistrationStatus(userId:number, activitieId:number){
+  const status= await activitieRepository.getRegistrationStatus(userId,activitieId);
+  if(status)
+  return true;
+
+  return false;
+}
