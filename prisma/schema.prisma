@@ -29,7 +29,7 @@ model AuthGithub {
   email    String @unique
   githubId Int    @unique
   userId   Int
-  User     User   @relation(fields: [userId], references: [id])
+  User     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AuthCredential {
@@ -37,13 +37,13 @@ model AuthCredential {
   email    String @unique @db.VarChar(255)
   password String @db.VarChar(255)
   userId   Int
-  User     User   @relation(fields: [userId], references: [id])
+  User     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Session {
   id        Int      @id @default(autoincrement())
   userId    Int
-  User      User     @relation(fields: [userId], references: [id])
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -67,7 +67,7 @@ model Enrollment {
   birthday  DateTime
   phone     String    @db.VarChar(255)
   userId    Int       @unique
-  User      User      @relation(fields: [userId], references: [id])
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   Address   Address[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -125,7 +125,7 @@ model Reservation {
   ticketId   Int
   hostingId  Int
   userId     Int      @unique
-  User       User     @relation(fields: [userId], references: [id])
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   Ticket     Ticket   @relation(fields: [ticketId], references: [id])
   Hosting    Hosting  @relation(fields: [hostingId], references: [id])
   totalPrice Int
@@ -205,8 +205,8 @@ model HotelReservation {
   id             Int          @id @default(autoincrement())
   userId         Int
   acommodationId Int
-  User           User         @relation(fields: [userId], references: [id])
-  Acommodation   Acommodation @relation(fields: [acommodationId], references: [id])
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Acommodation   Acommodation @relation(fields: [acommodationId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -250,8 +250,8 @@ model UsersActivities {
   userId      Int
   activitieId Int
 
-  Activitie Activitie @relation(fields: [activitieId], references: [id])
-  User      User      @relation(fields: [userId], references: [id])
+  Activitie Activitie @relation(fields: [activitieId], references: [id], onDelete: Cascade)
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId,activitieId])
   @@index([userId,activitieId])
   @@map("usersActivities")
