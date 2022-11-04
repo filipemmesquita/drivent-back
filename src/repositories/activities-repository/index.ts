@@ -23,25 +23,35 @@ async function getActivitiesDays() {
   return days;
 }
 
-async function getSingleActivity(activitieId:number){
+async function getSingleActivity(activitieId: number) {
   const activity = await prisma.activitie.findFirst({
-    where:{
-      id:activitieId,
+    where: {
+      id: activitieId,
     },
-  })
+  });
   return activity;
 }
 
-async function getUserActivities(userId:number){
+async function getRegistrationStatus(userId: number, activitieId: number) {
+  const status = await prisma.usersActivities.findFirst({
+    where: {
+      userId,
+      activitieId,
+    },
+  });
+  return status;
+}
+
+async function getUserActivities(userId: number) {
   const activities = await prisma.activitie.findMany({
-    where:{
-      UsersActivities:{
-        some:{
+    where: {
+      UsersActivities: {
+        some: {
           userId,
-        }
-      }
-    }
-  })
+        },
+      },
+    },
+  });
   return activities;
 }
 
@@ -81,6 +91,12 @@ async function deleteUsersActivities(userId: number, activitieId: number) {
   await prisma.$transaction([usersActivities, updateActivitie]);
 }
 
-
-
-export { getActivities, getActivitiesDays, createUsersActivities, deleteUsersActivities, getSingleActivity, getUserActivities };
+export {
+  getActivities,
+  getActivitiesDays,
+  createUsersActivities,
+  deleteUsersActivities,
+  getSingleActivity,
+  getUserActivities,
+  getRegistrationStatus
+};
