@@ -7,5 +7,6 @@ const activityRouter = Router();
 activityRouter.get('/', authenticateToken, getActivities);
 activityRouter.get('/days', authenticateToken, getActivitiesDays);
 activityRouter.post('/:id', authenticateToken, registerUserToActivity);
+activityRouter.delete('/:id', authenticateToken,removeUserFromActivity);
 
 export { activityRouter };
