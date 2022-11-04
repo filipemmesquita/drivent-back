@@ -131,7 +131,7 @@ model Reservation {
   totalPrice Int
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
-
+  @@index([userId])
   @@map("reservations")
 }
 
@@ -197,7 +197,7 @@ model Room {
   updatedAt DateTime @default(now()) @updatedAt
 
   Acommodation Acommodation[]
-
+  @@index([roomNumber])
   @@map("rooms")
 }
 
@@ -241,7 +241,7 @@ model Activitie {
 
   UsersActivities  UsersActivities[]
   ActivityLocation ActivityLocation  @relation(fields: [activityLocationId], references: [id])
-
+  @@index([date])
   @@map("activities")
 }
 
@@ -253,5 +253,6 @@ model UsersActivities {
   Activitie Activitie @relation(fields: [activitieId], references: [id])
   User      User      @relation(fields: [userId], references: [id])
   @@unique([userId,activitieId])
+  @@index([userId,activitieId])
   @@map("usersActivities")
 }
