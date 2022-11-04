@@ -28,6 +28,18 @@ services:
     volumes:
       - /usr/local/drivent-pg/data:/var/lib/postgresql/data
     command: postgres -p ${POSTGRES_PORT}
+  redis_db:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis_db
+    environment:
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_HOST: ${REDIS_HOST}
+    restart: always
+    ports:
+      - ${REDIS_PORT}:${REDIS_PORT}
+    command: "redis-server"
   drivent-nginx:
     image: nginx
     ports:
