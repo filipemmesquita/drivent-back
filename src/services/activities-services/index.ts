@@ -4,8 +4,8 @@ import 'dayjs/locale/pt';
 
 dayjs.locale('pt');
 
-export async function getActivities() {
-  const activities = await activitieRepository.getActivities();
+export async function getActivities(date: string) {
+  const activities = await activitieRepository.getActivities(date);
   return activities;
 }
 
