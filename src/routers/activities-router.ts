@@ -4,7 +4,7 @@ import { Router } from 'express';
 
 const activityRouter = Router();
 
-activityRouter.get('/', getActivities);
+activityRouter.get('/', authenticateToken, getActivities);
 activityRouter.get('/days', authenticateToken, getActivitiesDays);
 
 export { activityRouter };
