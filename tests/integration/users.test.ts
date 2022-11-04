@@ -94,7 +94,7 @@ describe('POST /users', () => {
 
         const response = await server.post('/users').send(body);
 
-        const user = await prisma.user.findUnique({
+        const user = await prisma.authCredential.findUnique({
           where: { email: body.email },
         });
         expect(user).toEqual(

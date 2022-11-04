@@ -50,7 +50,7 @@ describe('signIn', () => {
       const { user: signInUser } = await authenticationService.signIn(params);
       expect(user).toEqual(
         expect.objectContaining({
-          id: signInUser.id,
+          id: signInUser.userId,
           email: signInUser.email,
         }),
       );
