@@ -20,3 +20,10 @@ export async function registerUserToActivity(req:Request,res:Response){
   const registration = await activitiesServices.registerUserToActivity(userId,activitieId);
   res.sendStatus(httpStatus.OK);
 }
+
+export async function removeUserFromActivity(req:Request,res:Response){
+  const userId= res.locals.userId;
+  const activitieId = Number(req.params.id)
+  const deletion = await activitiesServices.removeUserFromActivity(userId,activitieId)
+  res.sendStatus(httpStatus.OK);
+}
