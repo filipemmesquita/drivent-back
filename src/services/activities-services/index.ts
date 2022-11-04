@@ -1,6 +1,7 @@
 import * as activitieRepository from '@/repositories/activities-repository';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt';
+import { noVacanciesError, timeConflict } from './errors';
 
 dayjs.locale('pt');
 
