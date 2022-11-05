@@ -1,9 +1,12 @@
-import { PrismaClient, TicketModality, HostingModality } from '@prisma/client';
-import {seedHotelsModality, seedHotels , seedRooms, generateAcommodations } from './seedFunctions';
+import { PrismaClient } from '@prisma/client';
+import {seedAcommodations } from './seedAcommodations';
 import dayjs from 'dayjs';
+import { seedHotels } from './seedHotels';
+import { seedRooms } from './seedRooms';
+import { seedTickets, seedHostings } from './seedHostings';
+import { seedActivities } from './seedActivity';
 
 const prisma = new PrismaClient();
-
 
 async function main() {
   let event = await prisma.event.findFirst();
@@ -18,53 +21,15 @@ async function main() {
       },
     });
   }
+    await seedTickets()
+    await seedHostings()
+    await seedHotels();
+    await seedRooms();
+    await seedAcommodations();
+    await seedActivities();
 
-  await seedHotelsModality()
-
-  const tickets = [{modality: 'Presencial', price: 250}, {modality: 'Online', price:100}]
- 
-  for(let ticket of tickets){
-    const modality: TicketModality | any = ticket.modality
-    const ticketDB = await prisma.ticket.findFirst({where: {modality}})
-  for (const ticket of tickets) {
-    const modality: TicketModality | any = ticket.modality;
-    const ticketDB = await prisma.ticket.findFirst({ where: { modality } });
-
-    if (!ticketDB) {
-      await prisma.ticket.create({
-        data: {
-          modality,
-          price: ticket.price,
-        },
-      });
-    }
-  }
-
-  const hostings = [
-    { modality: 'Sem_Hotel', price: 0 },
-    { modality: 'Com_Hotel', price: 350 },
-  ];
-  for (const hosting of hostings) {
-    const modality: HostingModality | any = hosting.modality;
-    const hostingDB = await prisma.hosting.findFirst({ where: { modality } });
-
-    if (!hostingDB) {
-      await prisma.hosting.create({
-        data: {
-          modality,
-          price: hosting.price,
-        },
-      });
-    }
-  }
-
-  await seedHotels();
-  await seedRooms();
-  await generateAcommodations();
+    console.log({ event });
   
-  console.log({ event });
-
-}
 }
 
 main()
@@ -74,4 +39,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-  })
+  });

@@ -52,7 +52,6 @@ describe('createUser', () => {
     expect(user).toEqual(
       expect.objectContaining({
         id: dbUser.id,
-        email: dbUser.email,
       }),
     );
   });
@@ -68,7 +67,7 @@ describe('createUser', () => {
       password: rawPassword,
     });
 
-    const dbUser = await prisma.user.findUnique({
+    const dbUser = await prisma.authCredential.findUnique({
       where: {
         id: user.id,
       },

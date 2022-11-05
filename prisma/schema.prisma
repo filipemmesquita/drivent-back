@@ -11,38 +11,39 @@ datasource db {
 }
 
 model User {
-  id             Int           @id @default(autoincrement())
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  Session        Session[]
-  Enrollment     Enrollment[]
-  Reservation    Reservation[]
+  id               Int                @id @default(autoincrement())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  Session          Session[]
+  Enrollment       Enrollment[]
+  Reservation      Reservation[]
   HotelReservation HotelReservation[]
-  
+  UsersActivities  UsersActivities[]
+
   AuthGithub     AuthGithub[]
   AuthCredential AuthCredential[]
 }
 
 model AuthGithub {
-  id          Int           @id @default(autoincrement())
-  email       String        @unique
-  githubId    Int           @unique
-  userId      Int
-  User        User     @relation(fields: [userId], references: [id])
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  githubId Int    @unique
+  userId   Int
+  User     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AuthCredential {
-  id          Int           @id @default(autoincrement())
-  email       String        @unique @db.VarChar(255)
-  password    String        @db.VarChar(255)
-  userId      Int
-  User        User     @relation(fields: [userId], references: [id])
+  id       Int    @id @default(autoincrement())
+  email    String @unique @db.VarChar(255)
+  password String @db.VarChar(255)
+  userId   Int
+  User     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Session {
   id        Int      @id @default(autoincrement())
   userId    Int
-  User      User     @relation(fields: [userId], references: [id])
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -66,7 +67,7 @@ model Enrollment {
   birthday  DateTime
   phone     String    @db.VarChar(255)
   userId    Int       @unique
-  User      User      @relation(fields: [userId], references: [id])
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   Address   Address[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -115,8 +116,8 @@ model Hosting {
 }
 
 enum HostingModality {
-  Sem_Hotel  @map("Sem Hotel")
-  Com_Hotel  @map("Com Hotel")
+  Sem_Hotel @map("Sem Hotel")
+  Com_Hotel @map("Com Hotel")
 }
 
 model Reservation {
@@ -124,20 +125,20 @@ model Reservation {
   ticketId   Int
   hostingId  Int
   userId     Int      @unique
-  User       User     @relation(fields: [userId], references: [id])
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   Ticket     Ticket   @relation(fields: [ticketId], references: [id])
   Hosting    Hosting  @relation(fields: [hostingId], references: [id])
   totalPrice Int
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
-
+  @@index([userId])
   @@map("reservations")
 }
 
 enum AcommodationTypes {
-  Single_Double_Triple  @map("Single, Double e Triple")
-  Single_Double         @map("Single e Double")
-  Single                @map("Single")
+  Single_Double_Triple @map("Single, Double e Triple")
+  Single_Double        @map("Single e Double")
+  Single               @map("Single")
 }
 
 model AcommodationType {
@@ -147,6 +148,7 @@ model AcommodationType {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
   Hotel     Hotel[]
+
   @@map("acommodationTypes")
 }
 
@@ -159,8 +161,8 @@ model Hotel {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @default(now()) @updatedAt
 
+  Room Room[]
 
-  Room             Room[]
   @@map("hotels")
 }
 
@@ -173,8 +175,9 @@ model Acommodation {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  @@map("acommodations")
   HotelReservation HotelReservation[]
+
+  @@map("acommodations")
 }
 
 enum RoomModalityType {
@@ -193,8 +196,8 @@ model Room {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  Acommodation     Acommodation[]
-
+  Acommodation Acommodation[]
+  @@index([roomNumber])
   @@map("rooms")
 }
 
@@ -202,11 +205,54 @@ model HotelReservation {
   id             Int          @id @default(autoincrement())
   userId         Int
   acommodationId Int
-  User           User         @relation(fields: [userId], references: [id])
-  Acommodation   Acommodation @relation(fields: [acommodationId], references: [id])
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Acommodation   Acommodation @relation(fields: [acommodationId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
   @@map("hotelReservations")
+}
+
+enum ActivityLocationType {
+  Auditorio_Principal @map("Auditório Principal")
+  Auditorio_Lateral   @map("Auditório Lateral")
+  Sala_De_Workshop    @map("Sala de Workshop")
+}
+
+model ActivityLocation {
+  id       Int                  @id @default(autoincrement())
+  location ActivityLocationType
+  Activity Activitie[]
+
+  @@map("activitiesLocations")
+}
+
+model Activitie {
+  id                 Int       @id @default(autoincrement())
+  activityLocationId Int
+  date               DateTime
+  title              String
+  startAt            DateTime? @db.Time(0)
+  endsAt             DateTime? @db.Time(0)
+  vacancies          Int
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
+
+  UsersActivities  UsersActivities[]
+  ActivityLocation ActivityLocation  @relation(fields: [activityLocationId], references: [id])
+  @@index([date])
+  @@map("activities")
+}
+
+model UsersActivities {
+  id          Int @id @default(autoincrement())
+  userId      Int
+  activitieId Int
+
+  Activitie Activitie @relation(fields: [activitieId], references: [id], onDelete: Cascade)
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId,activitieId])
+  @@index([userId,activitieId])
+  @@map("usersActivities")
 }

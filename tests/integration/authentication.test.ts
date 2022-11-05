@@ -70,7 +70,7 @@ describe('POST /auth/sign-in', () => {
         const response = await server.post('/auth/sign-in').send(body);
 
         expect(response.body.user).toEqual({
-          id: user.id,
+          userId: user.id,
           email: user.email,
         });
       });
