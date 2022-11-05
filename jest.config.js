@@ -10,6 +10,7 @@ module.exports = {
   moduleNameMapper: {
     '@/(.*)': '<rootDir>/src/$1',
     '@test/(.*)': '<rootDir>/tests/$1',
+    '^axios$': require.resolve('axios'),
   },
   restoreMocks: true,
 };

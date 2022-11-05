@@ -18,6 +18,7 @@ model User {
   Enrollment       Enrollment[]
   Reservation      Reservation[]
   HotelReservation HotelReservation[]
+  UsersActivities  UsersActivities[]
 
   AuthGithub     AuthGithub[]
   AuthCredential AuthCredential[]
@@ -115,8 +116,8 @@ model Hosting {
 }
 
 enum HostingModality {
-  Sem_Hotel  @map("Sem Hotel")
-  Com_Hotel  @map("Com Hotel")
+  Sem_Hotel @map("Sem Hotel")
+  Com_Hotel @map("Com Hotel")
 }
 
 model Reservation {
@@ -130,14 +131,14 @@ model Reservation {
   totalPrice Int
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
-
+  @@index([userId])
   @@map("reservations")
 }
 
 enum AcommodationTypes {
-  Single_Double_Triple  @map("Single, Double e Triple")
-  Single_Double         @map("Single e Double")
-  Single                @map("Single")
+  Single_Double_Triple @map("Single, Double e Triple")
+  Single_Double        @map("Single e Double")
+  Single               @map("Single")
 }
 
 model AcommodationType {
@@ -147,6 +148,7 @@ model AcommodationType {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
   Hotel     Hotel[]
+
   @@map("acommodationTypes")
 }
 
@@ -159,8 +161,8 @@ model Hotel {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @default(now()) @updatedAt
 
-
   Room Room[]
+
   @@map("hotels")
 }
 
@@ -174,6 +176,7 @@ model Acommodation {
   updatedAt DateTime @default(now()) @updatedAt
 
   HotelReservation HotelReservation[]
+
   @@map("acommodations")
 }
 
@@ -194,7 +197,7 @@ model Room {
   updatedAt DateTime @default(now()) @updatedAt
 
   Acommodation Acommodation[]
-
+  @@index([roomNumber])
   @@map("rooms")
 }
 
@@ -212,9 +215,9 @@ model HotelReservation {
 }
 
 enum ActivityLocationType {
-  Auditorio_Principal  @map("Auditório Principal")
-  Auditorio_Lateral      @map("Auditório Lateral")
-  Sala_De_Workshop     @map("Sala de Workshop")
+  Auditorio_Principal @map("Auditório Principal")
+  Auditorio_Lateral   @map("Auditório Lateral")
+  Sala_De_Workshop    @map("Sala de Workshop")
 }
 
 model ActivityLocation {
@@ -226,17 +229,30 @@ model ActivityLocation {
 }
 
 model Activitie {
-  id                 Int      @id @default(autoincrement())
+  id                 Int       @id @default(autoincrement())
   activityLocationId Int
   date               DateTime
   title              String
-  startAt            DateTime?       @db.Time(0)
-  endsAt             DateTime?       @db.Time(0)
+  startAt            DateTime? @db.Time(0)
+  endsAt             DateTime? @db.Time(0)
   vacancies          Int
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @default(now()) @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
-  ActivityLocation ActivityLocation @relation(fields: [activityLocationId], references: [id])
-
+  UsersActivities  UsersActivities[]
+  ActivityLocation ActivityLocation  @relation(fields: [activityLocationId], references: [id])
+  @@index([date])
   @@map("activities")
+}
+
+model UsersActivities {
+  id          Int @id @default(autoincrement())
+  userId      Int
+  activitieId Int
+
+  Activitie Activitie @relation(fields: [activitieId], references: [id])
+  User      User      @relation(fields: [userId], references: [id])
+  @@unique([userId,activitieId])
+  @@index([userId,activitieId])
+  @@map("usersActivities")
 }
