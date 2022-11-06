@@ -20,8 +20,5 @@ RUN npm install --only=production --ignore-scripts
 RUN npm i -g bcrypt
 RUN npm link bcrypt
 COPY --from=build /usr/src/drivent/dist ./dist
-FROM redis
-
-EXPOSE 7010
 
 
