@@ -1,18 +1,14 @@
 import { prisma } from '@/config';
-import connection from '@/config/postgre';
 
 async function getActivities(date: string) {
-  const { rows: activities } = await connection.query(
-    `
-    SELECT al.location, JSON_AGG(JSON_BUILD_OBJECT('id', a.id,'duration', EXTRACT(EPOCH FROM a."endsAt"-a."startAt")/3600, 'title', a.title, 'date', TO_CHAR(a.date, 'DD/MM'), 'startsAt', TO_CHAR(a."startAt",'HH:MI'), 'endsAt',TO_CHAR(a."endsAt",'HH:MI'), 'vacancies', a.vacancies)) as activities 
-    FROM activities a
-    JOIN "activitiesLocations" al
-    ON al.id = a."activityLocationId"
-    WHERE TO_CHAR(a.date, 'DD/MM')=$1
-    GROUP BY al.location
-    `,
-    [date],
-  );
+  const activities = await prisma.$queryRaw`
+  SELECT al.location, JSON_AGG(JSON_BUILD_OBJECT('id', a.id,'duration', EXTRACT(EPOCH FROM a."endsAt"-a."startAt")/3600, 'title', a.title, 'date', TO_CHAR(a.date, 'DD/MM'), 'startsAt', TO_CHAR(a."startAt",'HH:MI'), 'endsAt',TO_CHAR(a."endsAt",'HH:MI'), 'vacancies', a.vacancies)) as activities 
+  FROM activities a
+  JOIN "activitiesLocations" al
+  ON al.id = a."activityLocationId"
+  WHERE TO_CHAR(a.date, 'DD/MM')=${date}
+  GROUP BY al.location
+  `;
   return activities;
 }
 
@@ -101,5 +97,5 @@ export {
   deleteUsersActivities,
   getSingleActivity,
   getUserActivities,
-  getRegistrationStatus
+  getRegistrationStatus,
 };
